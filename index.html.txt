@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Жаңа жылдық құттықтау · #282B4A</title>
+  <style>
+    :root {
+      --bg: #282B4A;
+      --ink: #f5f6fc;
+      --muted: rgba(245, 246, 252, 0.72);
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-strong: rgba(255, 255, 255, 0.12);
+      --border: rgba(255, 255, 255, 0.14);
+      --gold: #f4d58d;
+      --cyan: #67e8f9;
+      --rose: #fda4af;
+      --violet: #c4b5fd;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF UI Text",
+        "Inter", "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 50% 14%, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.04) 32%, transparent 62%),
+        radial-gradient(circle at 15% 55%, rgba(103, 232, 249, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 85% 70%, rgba(196, 181, 253, 0.16) 0%, transparent 48%),
+        var(--bg);
+      overflow-x: hidden;
+    }
+
+    /* Кіріспе экран */
+    .intro-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: radial-gradient(circle at 50% 40%, rgba(103,232,249,0.14), rgba(24,26,46,0.98) 70%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    .intro-gate.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .intro-card {
+      max-width: 460px;
+      width: 100%;
+      text-align: center;
+      padding: 36px 28px;
+      border-radius: 28px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+    }
+
+    .intro-card h2 { margin: 8px 0 10px; font-size: 30px; letter-spacing: -0.02em; }
+    .intro-card p { margin: 0 0 22px; color: var(--muted); line-height: 1.6; }
+
+    /* Фон сәулелері мен қар */
+    .ambient-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+    .orb {
+      position: absolute; border-radius: 999px; filter: blur(75px); opacity: 0.45;
+      animation: drift 12s ease-in-out infinite alternate;
+    }
+    .orb.one { width: 340px; height: 340px; left: -80px; top: 18%; background: rgba(103, 232, 249, 0.28); }
+    .orb.two { width: 380px; height: 380px; right: -90px; top: 48%; background: rgba(244, 213, 141, 0.22); animation-delay: -4s; }
+    .orb.three { width: 320px; height: 320px; left: 30%; bottom: -110px; background: rgba(196, 181, 253, 0.24); animation-delay: -8s; }
+
+    @keyframes drift {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(26px, -22px) scale(1.08); }
+    }
+
+    #snowCanvas {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      transition: opacity 0.45s ease;
+    }
+    #snowCanvas.off { opacity: 0; }
+
+    /* Навигация */
+    header.topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(16px);
+      background: rgba(40, 43, 74, 0.76);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 980px; margin: 0 auto; padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+
+    nav.links { display: flex; gap: 14px; flex-wrap: wrap; font-size: 13.5px; }
+    nav.links a { color: var(--muted); text-decoration: none; }
+    nav.links a:hover { color: var(--ink); }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .pill-btn {
+      border: 1px solid var(--border); background: var(--surface-strong); color: var(--ink);
+      padding: 7px 13px; border-radius: 999px; font-family: inherit; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: 0.2s ease;
+    }
+    .pill-btn.active { background: var(--gold); color: #1c1e33; border-color: transparent; }
+
+    .vol-wrap { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .vol-wrap input { width: 76px; accent-color: var(--gold); cursor: pointer; }
+
+    /* Неон гирлянда */
+    .neon-garland {
+      position: relative; z-index: 2; max-width: 980px; margin: 14px auto 0; padding: 8px 16px;
+      display: flex; justify-content: space-between; border-bottom: 1px dashed rgba(255,255,255,0.16);
+    }
+    .neon-bulb { width: 11px; height: 17px; border-radius: 999px; animation: neonPulse 2.4s ease-in-out infinite; }
+    .neon-bulb:nth-child(4n+1) { background: var(--cyan); box-shadow: 0 0 12px var(--cyan); }
+    .neon-bulb:nth-child(4n+2) { background: var(--gold); box-shadow: 0 0 12px var(--gold); animation-delay: 0.5s; }
+    .neon-bulb:nth-child(4n+3) { background: var(--rose); box-shadow: 0 0 12px var(--rose); animation-delay: 1s; }
+    .neon-bulb:nth-child(4n+4) { background: var(--violet); box-shadow: 0 0 12px var(--violet); animation-delay: 1.5s; }
+
+    @keyframes neonPulse {
+      0%, 100% { transform: translateY(0); opacity: 0.72; }
+      50% { transform: translateY(2px) scale(1.15); opacity: 1; }
+    }
+
+    main { position: relative; z-index: 2; max-width: 920px; margin: 0 auto; padding: 28px 20px 96px; display: grid; gap: 34px; }
+
+    section.block {
+      padding: 34px 30px; border-radius: 28px; background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); box-shadow: 0 22px 60px rgba(0,0,0,0.24);
+      opacity: 0; transform: translateY(24px); transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22,1,0.36,1);
+    }
+    section.block.visible { opacity: 1; transform: translateY(0); }
+
+    .eyebrow { display: inline-block; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+    h1 { margin: 0 0 12px; font-size: clamp(34px, 6vw, 54px); line-height: 1.05; letter-spacing: -0.03em; }
+    h2 { margin: 0 0 10px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.025em; }
+    p.sub { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.65; max-width: 68ch; }
+
+    .countdown { margin-top: 22px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .unit { padding: 16px 10px; border-radius: 20px; text-align: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border); }
+    .num { font-size: clamp(24px, 4vw, 34px); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .lbl { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+
+    /* Таймлайн */
+    .timeline { margin-top: 22px; display: grid; gap: 12px; border-left: 2px solid rgba(103,232,249,0.35); padding-left: 20px; }
+    .tl-item { padding: 16px 18px; border-radius: 18px; background: rgba(0,0,0,0.18); border: 1px solid var(--border); }
+    .tl-item strong { color: var(--gold); font-size: 13px; }
+    .tl-item p { margin: 6px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.55; }
+
+    /* ҰБТ Викторина */
+    .quiz-top { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin: 18px 0 12px; }
+    .progress-bar { width: 100%; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.1); overflow: hidden; margin-bottom: 18px; }
+    .progress-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--cyan), var(--gold)); transition: width 0.35s ease; }
+    .q-text { font-size: 18px; font-weight: 600; line-height: 1.5; margin: 0 0 14px; }
+    .opts { display: grid; gap: 10px; }
+    .opt {
+      text-align: left; padding: 13px 16px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.18); color: var(--ink); font-family: inherit; font-size: 15px; cursor: pointer;
+    }
+    .opt.correct { border-color: #4ade80; background: rgba(74,222,128,0.18); }
+    .opt.wrong { border-color: #fb7185; background: rgba(251,113,133,0.18); }
+
+    .result-box {
+      margin-top: 18px; padding: 24px; border-radius: 22px; display: none;
+      background: linear-gradient(135deg, rgba(103,232,249,0.12), rgba(244,213,141,0.14));
+      border: 1px solid rgba(244,213,141,0.35);
+    }
+    .result-box.show { display: block; }
+
+    /* 3D Memory Match */
+    .memory-hud { margin-top: 16px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px; font-weight: 600; }
+    .memory-grid { margin-top: 14px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; perspective: 900px; }
+    .mem-card {
+      height: 86px; border-radius: 16px; border: 1px solid var(--border);
+      background: rgba(0,0,0,0.28); color: var(--ink); font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: transform 0.35s ease, background 0.25s ease, border-color 0.25s ease;
+      display: grid; place-items: center; padding: 8px; text-align: center;
+    }
+    .mem-card.revealed, .mem-card.matched {
+      background: rgba(103,232,249,0.16);
+      border-color: var(--cyan);
+      transform: rotateY(360deg);
+    }
+    .mem-card.matched { background: rgba(74,222,128,0.18); border-color: #4ade80; }
+
+    /* Арнайы тілек конверті */
+    .seal-trigger {
+      margin-top: 18px; display: inline-flex; align-items: center; gap: 10px; padding: 14px 24px;
+      border-radius: 999px; border: 1px solid rgba(244,213,141,0.5);
+      background: linear-gradient(135deg, rgba(244,213,141,0.24), rgba(103,232,249,0.16));
+      color: var(--ink); font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+    }
+    .letter-paper {
+      position: relative; overflow: hidden; max-height: 0; opacity: 0; padding: 0 28px; margin-top: 16px;
+      border-radius: 24px; background: linear-gradient(180deg, rgba(255,255,255,0.11), rgba(255,255,255,0.04));
+      border: 1px solid rgba(244,213,141,0.32);
+      transition: max-height 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.6s ease, padding 0.6s ease;
+    }
+    .letter-paper.open { max-height: 1600px; opacity: 1; padding: 30px 28px; }
+    .letter-body { margin: 0; white-space: pre-wrap; line-height: 1.88; font-size: 16px; }
+
+    .action-btn {
+      margin-top: 16px; padding: 11px 18px; border-radius: 999px; border: 0;
+      background: var(--gold); color: #1a1c30; font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    @media (max-width: 720px) {
+      .countdown { grid-template-columns: repeat(2, 1fr); }
+      .memory-grid { grid-template-columns: repeat(3, 1fr); }
+      section.block { padding: 24px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Кіріспе экран -->
+  <div class="intro-gate" id="introGate">
+    <div class="intro-card">
+      <span class="eyebrow">Cigarettes After Sex · Apocalypse Vibe</span>
+      <h2>Досым, дайынсың ба?</h2>
+      <p>Кіргенде тыныш әуен (егер <code>music.mp3</code> қалтада болса) мен түнгі неон жарық қосылады.</p>
+      <button class="action-btn" id="enterSiteBtn" type="button">Сайтқа кіру</button>
+    </div>
+  </div>
+
+  <!-- Фондағы музыка (дыбысы баяу қойылған) -->
+  <audio id="bgMusic" src="music.mp3" loop preload="metadata"></audio>
+
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+  </div>
+  <canvas id="snowCanvas"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="links">
+        <a href="#hero">Басты бет</a>
+        <a href="#timeline">2026 → 2027</a>
+        <a href="#quiz">ҰБТ Тест (10)</a>
+        <a href="#memory">Memory Match</a>
+        <a href="#special-wish">Арнайы тілек</a>
+      </nav>
+      <div class="controls">
+        <button class="pill-btn active" id="snowToggle" type="button">❄️ Қар: Қосулы</button>
+        <button class="pill-btn" id="musicToggle" type="button">🎵 Apocalypse: Өшірулі</button>
+        <label class="vol-wrap">
+          <span>Дыбыс</span>
+          <input id="volSlider" type="range" min="0" max="0.6" step="0.02" value="0.22" />
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <div class="neon-garland" id="garland" aria-hidden="true"></div>
+
+  <main>
+    <section class="block" id="hero">
+      <span class="eyebrow">New Year Edition · #282B4A</span>
+      <h1>Жаңа жыл құтты болсын!</h1>
+      <p class="sub">
+        Түнгі тыныштық, география мен дүниежүзі тарихынан 10 сұрақ, 3D Memory Match ойыны
+        және соңында ашылатын ерекше тілек бөлімі.
+      </p>
+
+      <div class="countdown">
+        <div class="unit"><div class="num" id="days">00</div><div class="lbl">күн</div></div>
+        <div class="unit"><div class="num" id="hours">00</div><div class="lbl">сағат</div></div>
+        <div class="unit"><div class="num" id="minutes">00</div><div class="lbl">минут</div></div>
+        <div class="unit"><div class="num" id="seconds">00</div><div class="lbl">секунд</div></div>
+      </div>
+    </section>
+
+    <section class="block" id="timeline">
+      <span class="eyebrow">Atmosphere · Фотосыз эстетика</span>
+      <h2>2026 → 2027 бағдары</h2>
+      <div class="timeline">
+        <div class="tl-item">
+          <strong>01 · Еңбек пен тәртіп</strong>
+          <p>Картадағы әр меридиан мен тарихтағы әр дәуір — сабырмен оқығанда ғана толық ашылады.</p>
+        </div>
+        <div class="tl-item">
+          <strong>02 · Түнгі тыныштық</strong>
+          <p>Кейде шусыз, жай ғана жақсы әуенмен өз мақсатыңды қайта түгендеп алған жеткілікті.</p>
+        </div>
+        <div class="tl-item">
+          <strong>03 · Жаңа белес</strong>
+          <p>2027 жылы ҰБТ-ның қорытындысы сенің еңбегіңе сай, әрі одан да жоғары болсын.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="quiz">
+      <span class="eyebrow">ҰБТ Тексерісі · 5 Тарих + 5 География</span>
+      <h2>10 сұрақтық сынақ</h2>
+      <div class="quiz-top">
+        <strong id="qCounter">Сұрақ 1 / 10</strong>
+        <span id="qSubject" style="color:var(--cyan);font-weight:600;">Дүниежүзі тарихы</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <p class="q-text" id="qText"></p>
+      <div class="opts" id="opts"></div>
+      <p class="sub" id="qNote" style="margin-top:12px;min-height:24px;"></p>
+      <button class="action-btn" id="nextQBtn" type="button" style="display:none;">Келесі сұрақ</button>
+
+      <div class="result-box" id="resultBox">
+        <h3 id="resultHeadline" style="margin:0 0 8px;font-size:24px;color:var(--gold);"></h3>
+        <p id="resultDetail" class="sub"></p>
+        <button class="action-btn" id="retryQuizBtn" type="button">Қайта тапсыру</button>
+      </div>
+    </section>
+
+    <section class="block" id="memory">
+      <span class="eyebrow">Mini-Game · 3D Memory Match</span>
+      <h2>Жұпты тап (Карта & Тарих)</h2>
+      <p class="sub">Бір-біріне сәйкес жұптарды аш — уақыт пен жүріс санын бақыла.</p>
+      <div class="memory-hud">
+        <span>Жүріс: <strong id="memMoves">0</strong></span>
+        <span>Табылды: <strong id="memMatched">0 / 6</strong></span>
+        <span>Уақыт: <strong id="memTime">0</strong>с</span>
+      </div>
+      <div class="memory-grid" id="memoryGrid"></div>
+      <button class="action-btn" id="resetMemoryBtn" type="button">Қайта араластыру</button>
+    </section>
+
+    <section class="block" id="special-wish">
+      <span class="eyebrow">Final Letter · Жеке бөлім</span>
+      <h2>Арнайы тілек</h2>
+      <p class="sub">Конвертті аш — осы жерге кейін өзің жазатын ұзақ тілегіңді саласың.</p>
+      <button class="seal-trigger" id="openLetterBtn" type="button">✉️ Арнайы тілекті ашу / жабу</button>
+      <article class="letter-paper" id="letterPaper">
+        <div id="specialWishText" class="letter-body">
+<!-- ОСЫ МӘТІНДІ ӨЗІҢНІҢ ҰЗАҚ ТІЛЕГІҢЕ АУЫСТЫР -->
+Досым, осы жолдарды оқып отырған сәтте...
+(Мұнда кейін өзің жазып беретін ұзақ, жан тебіретер тілек тұрады.)
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    // Reveal
+    const obs = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.12 });
+    document.querySelectorAll("section.block").forEach((el) => obs.observe(el));
+
+    // Гирлянда
+    const garland = document.getElementById("garland");
+    for (let i = 0; i < 24; i++) {
+      const b = document.createElement
